@@ -17,6 +17,7 @@ export interface GearFields {
   name: string;
   brand: string | null;
   identifier: string | null;
+  size: string | null;
   condition: GearCondition;
   quantity: number;
   ownership: GearOwnership;

@@ -39,6 +39,7 @@ const FIELD_LABELS: [keyof GearFields, string][] = [
   ["name", "Prenda"],
   ["brand", "Marca"],
   ["identifier", "Identificación"],
+  ["size", "Talle"],
   ["condition", "Estado"],
   ["quantity", "Cantidad"],
   ["ownership", "Propiedad"],
@@ -60,6 +61,8 @@ function fieldText(fields: GearFields, key: keyof GearFields): string {
       return fields.brand || "—";
     case "identifier":
       return fields.identifier || "—";
+    case "size":
+      return fields.size || "—";
   }
 }
 
@@ -75,6 +78,7 @@ function toFields(g: PersonalGear): GearFields {
     name: g.name,
     brand: g.brand,
     identifier: g.identifier,
+    size: g.size,
     condition: g.condition,
     quantity: g.quantity,
     ownership: g.ownership,
@@ -98,6 +102,7 @@ interface GearFormValues {
   name: string;
   brand: string;
   identifier: string;
+  size: string;
   condition: GearCondition;
   quantity: string;
   ownership: GearOwnership;
@@ -108,6 +113,7 @@ const emptyForm: GearFormValues = {
   name: "",
   brand: "",
   identifier: "",
+  size: "",
   condition: "bueno",
   quantity: "1",
   ownership: "institucional",
@@ -119,6 +125,7 @@ function formFromFields(f: GearFields): GearFormValues {
     name: f.name,
     brand: f.brand ?? "",
     identifier: f.identifier ?? "",
+    size: f.size ?? "",
     condition: f.condition,
     quantity: String(f.quantity),
     ownership: f.ownership,
@@ -188,10 +195,19 @@ function GearForm({
           />
         </div>
         <div>
-          <label className={labelClass}>Identificación (número, talle, serie)</label>
+          <label className={labelClass}>Identificación (número, serie)</label>
           <input
             value={form.identifier}
             onChange={(e) => set("identifier", e.target.value)}
+            placeholder="Opcional"
+            className={inputClass}
+          />
+        </div>
+        <div>
+          <label className={labelClass}>Talle (solo si corresponde, ej. calzado)</label>
+          <input
+            value={form.size}
+            onChange={(e) => set("size", e.target.value)}
             placeholder="Opcional"
             className={inputClass}
           />
@@ -378,6 +394,7 @@ function MiEquipamientoContent() {
       name: values.name.trim(),
       brand: values.brand.trim() || null,
       identifier: values.identifier.trim() || null,
+      size: values.size.trim() || null,
       condition: values.condition,
       quantity,
       ownership: values.ownership,
@@ -424,6 +441,7 @@ function MiEquipamientoContent() {
       p_name: fields.name,
       p_brand: fields.brand,
       p_identifier: fields.identifier,
+      p_size: fields.size,
       p_condition: fields.condition,
       p_quantity: fields.quantity,
       p_ownership: fields.ownership,
@@ -533,6 +551,7 @@ function MiEquipamientoContent() {
         Prenda: r.name,
         Marca: r.brand ?? "",
         Identificación: r.identifier ?? "",
+        Talle: r.size ?? "",
         Cantidad: r.quantity,
         Estado: GEAR_CONDITION_LABELS[r.condition],
         Propiedad: GEAR_OWNERSHIP_LABELS[r.ownership],
@@ -567,7 +586,7 @@ function MiEquipamientoContent() {
               <span className="ml-2 text-sm font-normal text-neutral-500">x{gear.quantity}</span>
             </p>
             <p className="text-xs text-neutral-500">
-              {[gear.brand, gear.identifier ? `Id: ${gear.identifier}` : null]
+              {[gear.brand, gear.identifier ? `Id: ${gear.identifier}` : null, gear.size ? `Talle: ${gear.size}` : null]
                 .filter(Boolean)
                 .join(" · ") || "Sin marca ni identificación"}
             </p>
@@ -817,18 +836,39 @@ function MiEquipamientoContent() {
                           )}
                         </ul>
                       )}
-                      {gear.pending_action !== "cambio" && (
-                        <p className="mt-2 text-sm text-neutral-700">
-                          {[
-                            gear.brand,
-                            gear.identifier ? `Id: ${gear.identifier}` : null,
-                            GEAR_CONDITION_LABELS[gear.condition],
-                            GEAR_OWNERSHIP_LABELS[gear.ownership],
-                          ]
-                            .filter(Boolean)
-                            .join(" · ")}
+                      <div className="mt-2 rounded-lg bg-neutral-50 px-3 py-2 text-sm text-neutral-700">
+                        <p className="mb-1 text-xs font-medium uppercase tracking-wide text-neutral-500">
+                          {gear.pending_action === "cambio" ? "Datos actuales (antes del cambio)" : "Datos de la prenda"}
                         </p>
-                      )}
+                        <p>
+                          <span className="text-neutral-500">Marca:</span> {gear.brand || "—"}
+                          {" · "}
+                          <span className="text-neutral-500">Identificación:</span> {gear.identifier || "—"}
+                          {gear.size && (
+                            <>
+                              {" · "}
+                              <span className="text-neutral-500">Talle:</span> {gear.size}
+                            </>
+                          )}
+                        </p>
+                        <p>
+                          <span className="text-neutral-500">Estado:</span> {GEAR_CONDITION_LABELS[gear.condition]}
+                          {" · "}
+                          <span className="text-neutral-500">Cantidad:</span> {gear.quantity}
+                          {" · "}
+                          <span className="text-neutral-500">Es:</span> {GEAR_OWNERSHIP_LABELS[gear.ownership]}
+                        </p>
+                      </div>
+                      <p className="mt-2 text-xs text-neutral-500">
+                        Solicitado el{" "}
+                        {new Date(gear.updated_at).toLocaleString("es-AR", {
+                          day: "2-digit",
+                          month: "2-digit",
+                          year: "numeric",
+                          hour: "2-digit",
+                          minute: "2-digit",
+                        })}
+                      </p>
                     </div>
                     {!isRejecting && (
                       <div className="flex gap-2">
@@ -956,7 +996,12 @@ function MiEquipamientoContent() {
                           <td className="px-4 py-2 text-neutral-600">
                             {GEAR_CATEGORY_LABELS[r.category]}
                           </td>
-                          <td className="px-4 py-2 font-medium text-neutral-800">{r.name}</td>
+                          <td className="px-4 py-2 font-medium text-neutral-800">
+                            {r.name}
+                            {r.size && (
+                              <span className="ml-2 text-xs font-normal text-neutral-500">Talle {r.size}</span>
+                            )}
+                          </td>
                           <td className="px-4 py-2 text-neutral-600">{r.brand || "—"}</td>
                           <td className="px-4 py-2 text-neutral-600">{r.identifier || "—"}</td>
                           <td className="px-4 py-2 text-neutral-600">{r.quantity}</td>
