@@ -1,6 +1,60 @@
 export type Role = "admin" | "guardia" | "jefatura" | "bombero";
 export type Availability = "disponible" | "no_disponible";
 
+// "Mi equipamiento": indumentaria y E.P.P. de cada persona. Lo que se carga,
+// cambia o elimina queda pendiente hasta que lo aprueba un aprobador.
+export type GearCategory =
+  | "indumentaria_institucional"
+  | "epp_estructural"
+  | "epp_forestal"
+  | "accesorios";
+export type GearCondition = "bueno" | "regular" | "malo";
+export type GearOwnership = "propio" | "institucional";
+export type GearPendingAction = "alta" | "cambio" | "baja";
+
+export interface GearFields {
+  category: GearCategory;
+  name: string;
+  brand: string | null;
+  identifier: string | null;
+  condition: GearCondition;
+  quantity: number;
+  ownership: GearOwnership;
+}
+
+export interface PersonalGear extends GearFields {
+  id: string;
+  organization_id: string;
+  owner_id: string;
+  is_approved: boolean;
+  pending_action: GearPendingAction | null;
+  // Para "cambio": los datos propuestos (los vigentes siguen en las columnas).
+  pending_data: GearFields | null;
+  review_note: string | null;
+  reviewed_by_name: string | null;
+  reviewed_at: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+export const GEAR_CATEGORY_LABELS: Record<GearCategory, string> = {
+  indumentaria_institucional: "Indumentaria personal institucional",
+  epp_estructural: "E.P.P. Estructural",
+  epp_forestal: "E.P.P. Forestal",
+  accesorios: "Accesorios",
+};
+
+export const GEAR_CONDITION_LABELS: Record<GearCondition, string> = {
+  bueno: "Bueno",
+  regular: "Regular",
+  malo: "Malo",
+};
+
+export const GEAR_OWNERSHIP_LABELS: Record<GearOwnership, string> = {
+  propio: "Propio",
+  institucional: "Institucional",
+};
+
 // Checklists de equipos: cada ítem guarda solo su última inspección (semáforo).
 export type ChecklistCategory = "vehiculos" | "maquinas" | "equipamiento" | "herramientas";
 export type ChecklistStatus = "verde" | "amarillo" | "rojo";

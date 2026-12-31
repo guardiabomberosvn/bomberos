@@ -42,6 +42,7 @@ function navItemsForGroup(
       s.group === group &&
       s.key !== "notificaciones" &&
       s.key !== "asistencia_puntajes" &&
+      s.key !== "equipamiento_aprobar" &&
       hasSectionAccess(profile, s.key)
   ).map((s) => ({
     href: s.href,

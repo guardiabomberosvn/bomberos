@@ -37,6 +37,12 @@ export type SectionKey =
   | "emergencias"
   | "hallazgos"
   | "checklists"
+  | "mi_equipamiento"
+  // No es una página propia: da permiso para aprobar (o rechazar) lo que
+  // cargan las personas en "Mi equipamiento" y para ver el equipamiento de
+  // todos. Tiene que coincidir con is_gear_approver() de la base de datos
+  // (supabase/agregar-mi-equipamiento.sql).
+  | "equipamiento_aprobar"
   | "checkin"
   // No es una página propia: controla, adentro de "Asistencia (todos)", si
   // esa persona ve el resumen de horas/puntos y el ranking "Puntaje por
@@ -67,6 +73,13 @@ export const SECTIONS: SectionDef[] = [
   // acceso), pero ya se pueden personalizar por persona desde Administración.
   { key: "emergencias", label: "Emergencias", icon: "🚨", href: "/emergencias", group: "general", legacyRoles: ["admin", "guardia", "jefatura", "bombero"] },
   { key: "hallazgos", label: "Hallazgos", icon: "🚧", href: "/hallazgos", group: "general", legacyRoles: ["admin", "guardia", "jefatura", "bombero"] },
+  // Indumentaria y E.P.P. de cada persona. Todos los roles lo ven por defecto
+  // (cada uno carga lo suyo); lo que carguen necesita aprobación.
+  { key: "mi_equipamiento", label: "Mi equipamiento", icon: "🧰", href: "/mi-equipamiento", group: "general", legacyRoles: ["admin", "guardia", "jefatura", "bombero"] },
+  // Permiso para aprobar el equipamiento de todos y ver las fichas completas.
+  // Por defecto solo el admin; se le puede dar a quien se elija desde
+  // Administración.
+  { key: "equipamiento_aprobar", label: "Aprobar equipamiento de todos (en Mi equipamiento)", icon: "✅", href: "/mi-equipamiento", group: "general", legacyRoles: ["admin"] },
   // La campanita de notificaciones (stock, entradas/salidas, disponibilidad,
   // hallazgos, mantenimiento) tiene su propio botón en el encabezado, no un
   // link de menú común — ver la exclusión en AppShell.navItemsForGroup. Por
