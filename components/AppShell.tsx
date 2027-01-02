@@ -312,8 +312,15 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
           {profile && (
             <div className="flex items-center gap-3">
-              {hasSectionAccess(profile, "notificaciones") && (
-                <NotificationBell profileId={profile.id} />
+              {/* Quien aprueba equipamiento ve la campanita aunque no tenga
+                  "Notificaciones": en ese caso solo le muestra los avisos de
+                  equipamiento por aprobar. */}
+              {(hasSectionAccess(profile, "notificaciones") ||
+                hasSectionAccess(profile, "equipamiento_aprobar")) && (
+                <NotificationBell
+                  profileId={profile.id}
+                  gearOnly={!hasSectionAccess(profile, "notificaciones")}
+                />
               )}
               <div className="hidden text-right sm:block">
                 <p className="text-sm font-medium leading-tight text-ink-900">

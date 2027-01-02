@@ -18,7 +18,13 @@ import {
 // desaparece apenas se lee. Se arma como su propio botón (no como un link
 // más del menú) porque es algo para consultar, no una sección a la que se
 // entra a trabajar.
-export function NotificationBell({ profileId }: { profileId: string }) {
+export function NotificationBell({
+  profileId,
+  gearOnly = false,
+}: {
+  profileId: string;
+  gearOnly?: boolean;
+}) {
   const router = useRouter();
   const [items, setItems] = useState<Notification[]>([]);
   const [readIds, setReadIds] = useState<Set<string>>(new Set());
@@ -30,7 +36,7 @@ export function NotificationBell({ profileId }: { profileId: string }) {
       fetchRecentNotifications(50),
       fetchReadIds(profileId),
     ]);
-    setItems(notifs);
+    setItems(gearOnly ? notifs.filter((n) => n.type === "equipamiento_pendiente") : notifs);
     setReadIds(reads);
   };
 

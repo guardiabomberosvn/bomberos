@@ -62,4 +62,5 @@ export const NOTIFICATION_ICONS: Record<string, string> = {
   disponibilidad: "🕐",
   hallazgo: "🚧",
   mantenimiento: "🔧",
+  equipamiento_pendiente: "🧰",
 };

@@ -181,7 +181,8 @@ export type NotificationType =
   | "asistencia_checkout"
   | "disponibilidad"
   | "hallazgo"
-  | "mantenimiento";
+  | "mantenimiento"
+  | "equipamiento_pendiente";
 
 export interface Notification {
   id: string;
